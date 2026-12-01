@@ -1085,12 +1085,61 @@ export class PropertyViewer {
     }
 
     this.walkCeiling = addWalkCeiling(group, width, depth, this.interiorLights);
+    this.roomCallouts = this.buildRoomCallouts(group);
     this.applyAtmosphere(this.atmosphere);
 
     this.model = group;
     this.scene.add(group);
     this.fitModel();
-    if (spec.selected_office) this.focusOffice(spec.selected_office);
+    if (spec.selected_office) this.focusOffice(spec.selected_office, true);
+  }
+
+  buildRoomCallouts(parent) {
+    const group = new THREE.Group();
+    group.visible = this.labelsVisible !== false;
+    parent.add(group);
+    const items = [
+      ['LOBBY', 0, 22],
+      ['RESTROOMS', 0, -24],
+      ['OFFICE 1 · RECEPTION', -15.5, 23],
+      ['OFFICE 1 · CONFERENCE', -41, 0],
+      ['OFFICE 1 · PANTRY', -16.5, -25],
+      ['OFFICE 1 · IT / SERVER', -28, -25],
+      ['OFFICE 2 · RECEPTION', 15.5, 23],
+      ['OFFICE 2 · CONFERENCE', 41, 0],
+      ['OFFICE 2 · PANTRY', 16.5, -25],
+      ['OFFICE 2 · IT / SERVER', 28, -25]
+    ];
+    for (const [text, x, z] of items) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 440;
+      canvas.height = 76;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgba(7, 16, 25, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(4, 4, 432, 68, 34);
+      ctx.fill();
+      ctx.strokeStyle = '#d8ad58';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#f2f6fa';
+      ctx.font = '700 24px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 220, 39);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      sprite.position.set(x, 4.9, z);
+      sprite.scale.set(9.2, 1.6, 1);
+      group.add(sprite);
+    }
+    return group;
+  }
+
+  setLabelsVisible(visible) {
+    this.labelsVisible = !!visible;
+    if (this.roomCallouts) this.roomCallouts.visible = this.labelsVisible && !this.walkMode;
   }
 
   loadBuildingSpec(spec) {
@@ -1124,9 +1173,22 @@ export class PropertyViewer {
     ground.receiveShadow = true;
     building.add(ground);
 
-    // Stepped podium & entrance plaza
+    // Stepped podium & entrance plaza + reflecting water feature & bollards
     addBox(building, 0, -1.2, 0, 74, 2.4, 58, podiumMat);
     addBox(building, 0, -2.15, 0, 86, 0.5, 70, new THREE.MeshStandardMaterial({ color: '#6b7278', roughness: 0.82 }));
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: '#1f4f66',
+      roughness: 0.08,
+      metalness: 0.15,
+      reflectivity: 0.95
+    });
+    for (const sx of [-1, 1]) {
+      addBox(building, sx * 21, -1.85, 31.5, 16, 0.18, 6.5, waterMat, { castShadow: false });
+      for (const bx of [11, 16, 21, 26]) {
+        addBox(building, sx * bx, -1.35, 35.5, 0.28, 1.1, 0.28, darkTrim);
+        addBox(building, sx * bx, -0.82, 35.5, 0.3, 0.14, 0.3, canopyGlow, { castShadow: false });
+      }
+    }
 
     // Entrance canopy
     addBox(building, 0, 3.6, 26.5, 18, 0.45, 7.5, darkTrim);
@@ -1252,14 +1314,25 @@ export class PropertyViewer {
     this.fitModel();
   }
 
-  focusOffice(office) {
+  focusOffice(office, immediate = false) {
     const sign = office === 'Office 1' ? -1 : 1;
     const target = new THREE.Vector3(sign * 25, 0, 0);
-    this.controls.target.copy(target);
-    this.camera.position.copy(target).add(new THREE.Vector3(-sign * 30, 48, 58));
+    const pos = target.clone().add(new THREE.Vector3(-sign * 30, 48, 58));
     this.controls.minDistance = 10;
     this.controls.maxDistance = 260;
-    this.controls.update();
+    if (immediate) {
+      this.controls.target.copy(target);
+      this.camera.position.copy(pos);
+      this.controls.update();
+    } else {
+      this.orbitTween = {
+        startPos: this.camera.position.clone(),
+        endPos: pos,
+        startTarget: this.controls.target.clone(),
+        endTarget: target,
+        t: 0
+      };
+    }
   }
 
   setWalkMode(enabled) {
@@ -1267,6 +1340,8 @@ export class PropertyViewer {
     if (!enabled) this.stopGuidedTour();
     this.walkMode = !!enabled;
     this.cameraTween = null;
+    this.orbitTween = null;
+    if (this.roomCallouts) this.roomCallouts.visible = !this.walkMode && this.labelsVisible !== false;
     if (this.walkCeiling) this.walkCeiling.visible = this.walkMode;
     if (this.frontGlassGroup) {
       this.frontGlassGroup.traverse((obj) => {
@@ -1578,6 +1653,13 @@ export class PropertyViewer {
         yaw: this.walkYaw
       });
     } else {
+      if (this.orbitTween) {
+        this.orbitTween.t = Math.min(1, this.orbitTween.t + dt * 1.8);
+        const ease = 1 - Math.pow(1 - this.orbitTween.t, 3);
+        this.camera.position.lerpVectors(this.orbitTween.startPos, this.orbitTween.endPos, ease);
+        this.controls.target.lerpVectors(this.orbitTween.startTarget, this.orbitTween.endTarget, ease);
+        if (this.orbitTween.t >= 1) this.orbitTween = null;
+      }
       this.controls.update();
     }
 

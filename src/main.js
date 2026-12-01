@@ -9,6 +9,7 @@ const state = {
   view: '3d',
   fitout: 'open',
   atmosphere: 'day',
+  labelsVisible: true,
   viewer: null,
   error: null,
   loading: true,
@@ -236,21 +237,28 @@ function render() {
                                 <button class="walk-launch" data-action="walk" aria-pressed="false">Walk Inside</button>
                               </div>
                               <div class="walk-hud" hidden>
-                                <svg id="walk-minimap" class="walk-minimap" viewBox="-50 -40 100 80" aria-hidden="true">
+                                <svg id="walk-minimap" class="walk-minimap" viewBox="-50 -40 100 80" aria-label="Interactive floorplate minimap">
                                   <rect x="-48" y="-37" width="96" height="74" rx="2" class="mm-floor"/>
                                   <rect x="-10" y="-8" width="20" height="20" class="mm-core"/>
                                   <rect x="-34" y="-7.5" width="12" height="21" class="mm-core"/>
                                   <rect x="22" y="-7.5" width="12" height="21" class="mm-core"/>
-                                  <rect x="-46" y="-8.5" width="10" height="17" class="mm-room"/>
-                                  <rect x="36" y="-8.5" width="10" height="17" class="mm-room"/>
-                                  <rect x="-21.5" y="-31.5" width="10" height="13" class="mm-room"/>
-                                  <rect x="11.5" y="-31.5" width="10" height="13" class="mm-room"/>
-                                  <rect x="-33" y="-31.5" width="10" height="13" class="mm-room"/>
-                                  <rect x="23" y="-31.5" width="10" height="13" class="mm-room"/>
-                                  <rect x="-9" y="-34" width="18" height="20" class="mm-room"/>
-                                  <text x="0" y="25" class="mm-label">LOBBY</text>
-                                  <text x="-28" y="26" class="mm-label">OFFICE 1</text>
-                                  <text x="28" y="26" class="mm-label">OFFICE 2</text>
+                                  <rect x="-46" y="-8.5" width="10" height="17" class="mm-room mm-hit" data-waypoint="conference"/>
+                                  <rect x="36" y="-8.5" width="10" height="17" class="mm-room mm-hit" data-waypoint="conference"/>
+                                  <rect x="-21.5" y="-31.5" width="10" height="13" class="mm-room mm-hit" data-waypoint="pantry"/>
+                                  <rect x="11.5" y="-31.5" width="10" height="13" class="mm-room mm-hit" data-waypoint="pantry"/>
+                                  <rect x="-33" y="-31.5" width="10" height="13" class="mm-room mm-hit" data-waypoint="itroom"/>
+                                  <rect x="23" y="-31.5" width="10" height="13" class="mm-room mm-hit" data-waypoint="itroom"/>
+                                  <rect x="-9" y="-34" width="18" height="20" class="mm-room mm-hit" data-waypoint="toilets"/>
+                                  <text x="0" y="-23" class="mm-label-sm">WC</text>
+                                  <text x="-16.5" y="-24" class="mm-label-sm">PANTRY</text>
+                                  <text x="16.5" y="-24" class="mm-label-sm">PANTRY</text>
+                                  <text x="-28" y="-24" class="mm-label-sm">IT</text>
+                                  <text x="28" y="-24" class="mm-label-sm">IT</text>
+                                  <text x="-41" y="1" class="mm-label-sm">CONF</text>
+                                  <text x="41" y="1" class="mm-label-sm">CONF</text>
+                                  <text x="0" y="25" class="mm-label mm-hit" data-waypoint="lobby">LOBBY</text>
+                                  <text x="-28" y="26" class="mm-label mm-hit" data-waypoint="workstations">OFFICE 1</text>
+                                  <text x="28" y="26" class="mm-label mm-hit" data-waypoint="workstations">OFFICE 2</text>
                                   <g id="minimap-player" transform="translate(0, 26)">
                                     <polygon points="0,-5 3.5,3 0,1.5 -3.5,3" class="mm-arrow"/>
                                   </g>
@@ -336,6 +344,7 @@ function render() {
                       : 'Drag to rotate, scroll to zoom, or click Walk Inside.'
               }</p>
               <div class="viewer-controls">
+                ${canWalk ? `<button data-action="toggle-labels" aria-pressed="${state.labelsVisible}" title="Toggle 3D room labels">Labels</button>` : ''}
                 ${asset?.type === '3d' ? '<button data-action="auto-rotate" aria-pressed="false" title="Toggle auto-orbit">Auto-Orbit</button>' : ''}
                 <button data-action="zoom-out" aria-label="Zoom out">−</button>
                 <button data-action="reset-view" aria-label="Reset camera">Reset</button>
@@ -583,6 +592,12 @@ function action(name, kind) {
     const btn = app.querySelector('[data-action="auto-rotate"]');
     if (btn) btn.setAttribute('aria-pressed', String(next));
   }
+  if (name === 'toggle-labels' && state.viewer) {
+    state.labelsVisible = !state.labelsVisible;
+    state.viewer.setLabelsVisible(state.labelsVisible);
+    const btn = app.querySelector('[data-action="toggle-labels"]');
+    if (btn) btn.setAttribute('aria-pressed', String(state.labelsVisible));
+  }
   if (name === 'fullscreen') {
     const frame = document.querySelector('.viewer-frame');
     if (document.fullscreenElement) document.exitFullscreen();
@@ -631,6 +646,7 @@ async function mountViewer(asset) {
 
   state.viewer = viewer;
   viewer.setAtmosphere(state.atmosphere);
+  viewer.setLabelsVisible(state.labelsVisible);
   viewer.onWalkChange = syncWalkUI;
   viewer.onWalkPosition = ({ x, z, yaw }) => {
     const player = document.querySelector('#minimap-player');

@@ -525,15 +525,32 @@ p {
 }
 
 .walk-minimap {
-  width: 150px;
-  height: 120px;
-  background: rgba(6, 15, 24, 0.86);
+  width: 175px;
+  height: 140px;
+  background: rgba(6, 15, 24, 0.88);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-gold);
   border-radius: 6px;
   padding: 4px;
   flex-shrink: 0;
+  pointer-events: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mm-hit {
+  cursor: pointer;
+}
+
+.mm-room.mm-hit:hover {
+  fill: rgba(216, 173, 88, 0.42);
+}
+
+.mm-label-sm {
+  fill: rgba(238, 244, 248, 0.78);
+  font-size: 3.1px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
 }
 
 .mm-floor {
