@@ -1,0 +1,51 @@
+{
+  "project": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "slug": "trinity-block-1",
+    "name": "Trinity Block 1",
+    "location": null,
+    "rera_number": null,
+    "description": "Commercial office floors in Trinity Block 1. Architectural drawings are advance copies and require project team approval before publication.",
+    "logo_url": null,
+    "building_model_url": null,
+    "published": false
+  },
+  "floors": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "number": 2,
+      "label": "Second floor",
+      "model_url": null,
+      "model_spec": {"kind":"architectural-floor","texture_url":"/plans/trinity-block-1-2f-plate.png","width":100,"depth":77.6},
+      "plan_url": "/plans/trinity-block-1-2f.png",
+      "units": [
+        {"id":"00000000-0000-4000-8000-000000000021","code":"Office 1","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"balcony_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"model_url":null,"plan_url":null,"tour_url":null,"description":"Office 1 is labelled on the second-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."},
+        {"id":"00000000-0000-4000-8000-000000000022","code":"Office 2","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"balcony_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"model_url":null,"plan_url":null,"tour_url":null,"description":"Office 2 is labelled on the second-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."}
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "number": 3,
+      "label": "Third floor",
+      "model_url": null,
+      "model_spec": {"kind":"architectural-floor","texture_url":"/plans/trinity-block-1-3f-plate.png","width":100,"depth":77.6},
+      "plan_url": "/plans/trinity-block-1-3f.png",
+      "units": [
+        {"id":"00000000-0000-4000-8000-000000000031","code":"Office 1","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"balcony_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"model_url":null,"plan_url":null,"tour_url":null,"description":"Office 1 is labelled on the third-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."},
+        {"id":"00000000-0000-4000-8000-000000000032","code":"Office 2","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"balcony_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"plan_url":null,"tour_url":null,"description":"Office 2 is labelled on the third-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."}
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "number": 4,
+      "label": "Fourth floor",
+      "model_url": null,
+      "model_spec": {"kind":"architectural-floor","texture_url":"/plans/trinity-block-1-4f-plate.png","width":100,"depth":77.6},
+      "plan_url": "/plans/trinity-block-1-4f.png",
+      "units": [
+        {"id":"00000000-0000-4000-8000-000000000041","code":"Office 1","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"balcony_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"model_url":null,"plan_url":null,"tour_url":null,"description":"Office 1 is labelled on the fourth-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."},
+        {"id":"00000000-0000-4000-8000-000000000042","code":"Office 2","configuration":"Commercial office","carpet_area_sqft":null,"built_up_area_sqft":null,"facing":null,"status":"unconfirmed","price_display":null,"offer_text":null,"model_url":null,"plan_url":null,"tour_url":null,"description":"Office 2 is labelled on the fourth-floor architectural plan. Area and leasing or sales terms are awaiting the project schedule."}
+      ]
+    }
+  ]
+}
